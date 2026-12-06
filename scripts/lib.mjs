@@ -53,6 +53,8 @@ export function loadAndValidate({ requireCovers = true } = {}) {
     }
     if (b?.pages != null && !Number.isInteger(b.pages)) errors.push(`${at}: \`pages\` must be a whole number`);
     if (b?.published != null && !Number.isInteger(b.published)) errors.push(`${at}: \`published\` must be a year`);
+    if (b?.rating != null && !(typeof b.rating === "number" && b.rating >= 0 && b.rating <= 5))
+      errors.push(`${at}: \`rating\` must be a number from 0 to 5`);
     if (requireCovers && b?.title && !existsSync(`${COVERS_DIR}/${coverFile(b)}`))
       errors.push(`${at}: no cover at covers/${coverFile(b)}; run \`npm run enrich\``);
     books.push({ ...b, n: i + 1 });

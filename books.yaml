@@ -17,6 +17,7 @@
 #   pages, published (first-published year), isbn,
 #   cover_id   Open Library cover id   OR   cover: <image URL> to use your own
 #   goodreads  canonical Goodreads URL
+#   rating     Goodreads average rating when enriched (a snapshot; delete it to refresh)
 #
 # TODO: we'll add when each book was read (month) once we have the data.
 
@@ -48,6 +49,7 @@ books:
     isbn: "9781406338539"
     cover_id: 9166975
     goodreads: "https://www.goodreads.com/book/show/16650059-i-want-my-hat-back"
+    rating: 4.35
 
   - title: Secret Runners of New York
     author: Matthew Reilly
@@ -57,6 +59,7 @@ books:
     isbn: "9781760559076"
     cover_id: 11239427
     goodreads: "https://www.goodreads.com/book/show/43268621-the-secret-runners-of-new-york"
+    rating: 3.9
 
   - title: Congo
     author: Michael Crichton
@@ -66,6 +69,7 @@ books:
     isbn: "9780099320814"
     cover_id: 10653144
     goodreads: "https://www.goodreads.com/book/show/22092.Congo"
+    rating: 3.64
 
   - title: To Be or Not To Be
     author: Ryan North
@@ -75,6 +79,7 @@ books:
     isbn: "9780982853740"
     cover_id: 9140351
     goodreads: "https://www.goodreads.com/book/show/17938417-to-be-or-not-to-be"
+    rating: 4.08
 
   - title: Wonton Soup
     author: James Stokoe
@@ -84,6 +89,7 @@ books:
     isbn: "9781620101674"
     cover_id: 9924465
     goodreads: "https://www.goodreads.com/book/show/23447023-wonton-soup-the-collected-edition"
+    rating: 3.9
 
   - title: Red Rising
     author: Pierce Brown
@@ -93,6 +99,7 @@ books:
     isbn: "9780345539786"
     goodreads: "https://www.goodreads.com/book/show/230118818-red-rising"
     cover: https://covers.openlibrary.org/b/isbn/9780345539786-L.jpg
+    rating: 4.27
 
   - title: Jurassic Park
     author: Michael Crichton
@@ -102,6 +109,7 @@ books:
     isbn: "9780780720954"
     cover_id: 12882940
     goodreads: "https://www.goodreads.com/book/show/22108.Jurassic_Park"
+    rating: 4.14
 
   - title: American Psycho
     author: Bret Easton Ellis
@@ -111,6 +119,7 @@ books:
     isbn: "9781501278907"
     cover_id: 8401686
     goodreads: "https://www.goodreads.com/book/show/25496801-american-psycho"
+    rating: 3.8
 
   - title: Filth
     author: Irvine Welsh
@@ -120,6 +129,7 @@ books:
     isbn: "9780393318685"
     cover_id: 71894
     goodreads: "https://www.goodreads.com/book/show/23966.Filth"
+    rating: 3.82
 
   - title: Thrawn
     author: Timothy Zahn
@@ -129,6 +139,7 @@ books:
     isbn: "9781780894843"
     cover_id: 8435742
     goodreads: "https://www.goodreads.com/book/show/31140332-thrawn"
+    rating: 4.31
 
   - title: The Art of Gamesmanship
     author: Stephen Potter
@@ -138,6 +149,7 @@ books:
     isbn: "9780140018264"
     cover_id: 15077721
     goodreads: "https://www.goodreads.com/book/show/10451137-theory-and-practice-of-gamesmanship"
+    rating: 3.89
 
   - title: Norse Mythology
     author: Neil Gaiman
@@ -147,6 +159,7 @@ books:
     isbn: "9780062834485"
     cover_id: 7898682
     goodreads: "https://www.goodreads.com/book/show/35487769-norse-mythology"
+    rating: 4.09
 
   - title: He Died with a Felafel in His Hand
     author: John Birmingham
@@ -156,6 +169,7 @@ books:
     isbn: "9780646202082"
     cover_id: 923181
     goodreads: "https://www.goodreads.com/book/show/3730716-he-died-with-a-felafel-in-his-hand"
+    rating: 3.66
 
   - title: Misery
     author: Stephen King
@@ -165,6 +179,7 @@ books:
     isbn: "9780450417399"
     cover_id: 8259296
     goodreads: "https://www.goodreads.com/book/show/10614.Misery"
+    rating: 4.22
 
   - title: Starship Troopers
     author: Robert A. Heinlein
@@ -174,6 +189,7 @@ books:
     isbn: "9780450025761"
     cover_id: 14630746
     goodreads: "https://www.goodreads.com/book/show/1277111.Starship_Troopers"
+    rating: 4
 
   - title: Battlefield Earth
     author: L. Ron Hubbard
@@ -183,6 +199,7 @@ books:
     isbn: "9781592120086"
     cover_id: 866572
     goodreads: "https://www.goodreads.com/book/show/2533593.Battlefield_Earth"
+    rating: 3.56
 
   - title: The Ode Less Travelled
     author: Stephen Fry
@@ -192,6 +209,7 @@ books:
     isbn: "9781407088433"
     cover_id: 907889
     goodreads: "https://www.goodreads.com/book/show/60295163-the-ode-less-travelled"
+    rating: 4.06
 
   - title: Horus Rising
     author: Dan Abnett
@@ -201,6 +219,7 @@ books:
     isbn: "9781849706179"
     cover_id: 894713
     goodreads: "https://www.goodreads.com/book/show/20923633-horus-rising"
+    rating: 4.26
 
   - title: Twilight
     author: Stephenie Meyer
@@ -210,6 +229,7 @@ books:
     isbn: "9781594133299"
     cover_id: 12641977
     goodreads: "https://www.goodreads.com/book/show/5953576-twilight"
+    rating: 3.68
 
   - title: The Quantum Thief
     author: Hannu Rajaniemi
@@ -219,6 +239,7 @@ books:
     isbn: "9780765367662"
     goodreads: "https://www.goodreads.com/book/show/17731375-the-quantum-thief"
     cover: https://covers.openlibrary.org/b/isbn/9780765367662-L.jpg
+    rating: 3.82
 
   - title: "Where's Wally? The Wonder Book"
     author: Martin Handford
@@ -228,6 +249,7 @@ books:
     isbn: "9781406305906"
     cover_id: 7672028
     goodreads: "https://www.goodreads.com/book/show/7968327-where-s-wally-the-wonder-book"
+    rating: 4.22
 
   - title: From Crook to Cook
     author: Snoop Dogg
@@ -237,6 +259,7 @@ books:
     isbn: "9781452179612"
     cover_id: 12941575
     goodreads: "https://www.goodreads.com/book/show/41439848-from-crook-to-cook"
+    rating: 4.24
 
   - title: Slaughterhouse-Five
     author: Kurt Vonnegut
@@ -246,6 +269,7 @@ books:
     isbn: "9780385333849"
     cover_id: 12727001
     goodreads: "https://www.goodreads.com/book/show/223964282-slaughterhouse-five"
+    rating: 4.1
 
   - title: Judgement Day
     author: Mali Waugh
@@ -255,6 +279,7 @@ books:
     isbn: "9781761260650"
     goodreads: "https://www.goodreads.com/book/show/63206815-judgement-day"
     cover: https://www.booktopia.com.au/covers/big/9781761260650/3692/judgement-day.jpg
+    rating: 3.97
 
   - title: "Dune: House Atreides"
     author: Brian Herbert
@@ -264,6 +289,7 @@ books:
     isbn: "9780553897821"
     goodreads: "https://www.goodreads.com/book/show/719691.Dune"
     cover: https://covers.openlibrary.org/b/isbn/9780553580273-L.jpg
+    rating: 3.84
 
   - title: Poverty, by America
     author: Matthew Desmond
@@ -273,6 +299,7 @@ books:
     isbn: "9780593239919"
     cover_id: 13239320
     goodreads: "https://www.goodreads.com/book/show/61358638-poverty-by-america"
+    rating: 4.27
 
   - title: The Code of the Woosters
     author: P. G. Wodehouse
@@ -282,6 +309,7 @@ books:
     isbn: "9780786167470"
     cover_id: 254199
     goodreads: "https://www.goodreads.com/book/show/1134030.The_Code_of_the_Woosters"
+    rating: 4.32
 
   - title: A Scanner Darkly
     author: Philip K. Dick
@@ -291,6 +319,7 @@ books:
     isbn: "9780547572178"
     cover_id: 911131
     goodreads: "https://www.goodreads.com/book/show/10100051-a-scanner-darkly"
+    rating: 4.02
 
   - title: Flashman at the Charge
     author: George MacDonald Fraser
@@ -300,6 +329,7 @@ books:
     isbn: "9780006512981"
     goodreads: "https://www.goodreads.com/book/show/142460.Flashman_at_the_Charge"
     cover: https://covers.openlibrary.org/b/isbn/9780006512981-L.jpg
+    rating: 4.38
 
   - title: The Lathe of Heaven
     author: Ursula K. Le Guin
@@ -309,6 +339,7 @@ books:
     isbn: "9781473205994"
     cover_id: 26458
     goodreads: "https://www.goodreads.com/book/show/245263977-the-lathe-of-heaven"
+    rating: 4.12
 
   - title: Bear
     author: Marian Engel
@@ -318,6 +349,7 @@ books:
     isbn: "9780771030130"
     cover_id: 674599
     goodreads: "https://www.goodreads.com/book/show/23308433-bear"
+    rating: 3.37
 
   - title: Edenglassie
     author: Melissa Lucashenko
@@ -327,6 +359,7 @@ books:
     isbn: "9781836431077"
     goodreads: "https://www.goodreads.com/book/show/223757246-edenglassie"
     cover: https://www.booktopia.com.au/covers/big/9780702266126/2267/edenglassie.jpg
+    rating: 4.06
 
   - title: Gideon the Ninth
     author: Tamsyn Muir
@@ -336,6 +369,7 @@ books:
     isbn: "9781250313188"
     cover_id: 10139515
     goodreads: "https://www.goodreads.com/book/show/52382797-gideon-the-ninth"
+    rating: 4.17
 
   - title: Ice Station
     author: Matthew Reilly
@@ -345,6 +379,7 @@ books:
     isbn: "9781740308939"
     cover_id: 175748
     goodreads: "https://www.goodreads.com/book/show/144809.Ice_Station"
+    rating: 4.12
 
   - title: The Shadow of the Gods
     author: John Gwynne
@@ -354,6 +389,7 @@ books:
     isbn: "9780356528571"
     cover_id: 12380838
     goodreads: "https://www.goodreads.com/book/show/249575070-the-shadow-of-the-gods"
+    rating: 4.17
 
   - title: "The Boys' Club"
     author: Michael Warner
@@ -363,6 +399,7 @@ books:
     isbn: "9780733644948"
     goodreads: "https://www.goodreads.com/book/show/57177717-the-boys-club"
     cover: https://covers.openlibrary.org/b/isbn/9780733644948-L.jpg
+    rating: 4.15
 
   - title: Mercy
     author: Jussi Adler-Olsen
@@ -372,6 +409,7 @@ books:
     isbn: "9780141399966"
     cover_id: 8462244
     goodreads: "https://www.goodreads.com/book/show/10215717-mercy"
+    rating: 4.01
 
   - title: Fierceland
     author: Omar Musa
@@ -381,6 +419,7 @@ books:
     isbn: "9781926428796"
     goodreads: "https://www.goodreads.com/book/show/243501827-fierceland"
     cover: https://www.booktopia.com.au/covers/big/9781926428796/9545/fierceland.jpg
+    rating: 4.02
 
   - title: The Missing Mother
     author: Mali Cornish
@@ -390,6 +429,7 @@ books:
     isbn: "9781922928139"
     goodreads: "https://www.goodreads.com/book/show/255866210-the-missing-mother"
     cover: https://www.booktopia.com.au/covers/big/9781922928139/7850/the-missing-mother.jpg
+    rating: 3.54
 
   - title: Hunt for the Skinwalker
     author: Colm A. Kelleher
@@ -399,6 +439,7 @@ books:
     isbn: "9781416526933"
     cover_id: 759544
     goodreads: "https://www.goodreads.com/book/show/6984066-hunt-for-the-skinwalker"
+    rating: 3.85
 
   - title: "Liar's Poker"
     author: Michael Lewis
@@ -408,6 +449,7 @@ books:
     isbn: "9781417632268"
     cover_id: 204556
     goodreads: "https://www.goodreads.com/book/show/2206138.Liar_s_Poker"
+    rating: 4.14
 
   - title: The Infinite and the Divine
     author: Robert Rath
@@ -418,3 +460,4 @@ books:
     isbn: "9781789991642"
     cover_id: 12728043
     goodreads: "https://www.goodreads.com/book/show/70274315-the-infinite-and-the-divine-hardcover-hardcover-robert-rath"
+    rating: 4.41

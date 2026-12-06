@@ -23,6 +23,7 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.45 var
 img { display: block; max-width: 100%; }
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ── Header ─────────────────────────────────────── */
 .top {
@@ -37,15 +38,16 @@ a { color: inherit; }
   background: var(--accent); color: var(--accent-ink); font: 600 .95rem var(--sans);
   text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
-.btn-ghost { background: var(--surface-2); color: var(--text); }
 
 /* ── Hero (Current book) ────────────────────────── */
 .hero {
   max-width: var(--max); margin: 1.25rem auto 0; padding: 0 var(--pad);
-  display: grid; grid-template-columns: auto 1fr; gap: clamp(1rem, 4vw, 2.25rem); align-items: center;
+  display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 2rem 3rem; align-items: center;
 }
+.hero.no-current { grid-template-columns: 1fr; }
+.hero-book { display: grid; grid-template-columns: auto 1fr; gap: clamp(1rem, 3vw, 2rem); align-items: center; }
 .hero-cover img {
-  width: clamp(120px, 28vw, 220px); height: auto; aspect-ratio: 2 / 3; object-fit: cover;
+  width: clamp(120px, 22vw, 220px); height: auto; aspect-ratio: 2 / 3; object-fit: cover;
   border-radius: 4px; box-shadow: 0 22px 48px #000c;
 }
 .eyebrow { margin: 0; color: var(--accent); font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
@@ -53,10 +55,35 @@ a { color: inherit; }
 .hero-meta { margin: 0 0 1rem; color: var(--muted); }
 .hero-meta strong { color: var(--text); }
 
-/* ── Member filter ──────────────────────────────── */
+/* ── Hero stats (club totals) ───────────────────── */
+.totals { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.no-current .totals { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.totals div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .85rem .6rem; text-align: center; }
+.totals b { display: block; font: 700 1.5rem/1.2 var(--serif); }
+.totals span { display: block; font-size: .78rem; line-height: 1.25; color: var(--muted); }
+.more { display: inline-flex; align-items: center; min-height: 44px; margin-top: .25rem; color: var(--accent); font-weight: 600; font-size: .9rem; text-decoration: none; }
+@media (hover: hover) { .more:hover { text-decoration: underline; } }
+
+@media (max-width: 860px) {
+  .hero { grid-template-columns: 1fr; gap: 1.5rem; }
+  .totals { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ── Tabs: Shelf | Stats ────────────────────────── */
 main { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad) 3rem; }
+.tabs { display: flex; gap: 1.75rem; margin-top: 1.75rem; border-bottom: 1px solid var(--line); }
+.tab {
+  display: inline-flex; align-items: center; min-height: 44px; margin-bottom: -1px;
+  font: 700 1.25rem var(--serif); color: var(--muted); text-decoration: none;
+  border-bottom: 2px solid transparent; -webkit-tap-highlight-color: transparent;
+}
+.tab[aria-current="page"] { color: var(--text); border-bottom-color: var(--accent); }
+@media (hover: hover) { .tab:hover { color: var(--text); } }
+.js[data-view="stats"] .shelf-view, .js[data-view="shelf"] .stats { display: none; }
+
+/* ── Member filter ──────────────────────────────── */
 .chips {
-  display: flex; gap: 8px; overflow-x: auto; margin: 1.75rem calc(var(--pad) * -1) 1.25rem;
+  display: flex; gap: 8px; overflow-x: auto; margin: 1rem calc(var(--pad) * -1) 1.25rem;
   padding: 2px var(--pad) 6px; scrollbar-width: none; overscroll-behavior-x: contain;
   position: sticky; top: 0; z-index: 2; background: linear-gradient(var(--bg) 80%, transparent);
 }
@@ -111,26 +138,36 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad) 3rem; }
   .who { font-size: .85rem; }
 }
 
-/* ── Stats (a page section without JS, a sheet with it) ─────── */
-.stats { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad) 4rem; }
-.js main + .stats { display: none; }
-.stats h2 { font: 700 1.6rem var(--serif); margin: 0 0 1rem; }
-.totals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 1.25rem; }
-.totals div { background: var(--surface-2); border-radius: var(--radius); padding: .8rem; text-align: center; }
-.totals b { display: block; font: 700 1.4rem var(--serif); }
-.totals span { font-size: .75rem; color: var(--muted); }
-.records { display: grid; grid-template-columns: auto 1fr; gap: .55rem 1rem; margin: 0 0 1.5rem; }
-.records dt { color: var(--muted); font-size: .85rem; padding-top: .1rem; }
+/* ── Stats tab (follows the Shelf without JS) ───── */
+.stats { padding-top: 1.5rem; }
+.stats h3 { font: 700 1.3rem var(--serif); margin: 0 0 .75rem; }
+.stats-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 2rem 3rem; align-items: start; }
+@media (max-width: 860px) { .stats-grid { grid-template-columns: 1fr; } }
+.table-wrap { overflow-x: auto; }
+.records { display: grid; grid-template-columns: auto 1fr; gap: .7rem 1rem; margin: 0; }
+.records dt { color: var(--muted); font-size: .85rem; padding-top: .1rem; max-width: 9rem; }
 .records dd { margin: 0; }
 .records dd span { display: block; font-size: .8rem; color: var(--muted); }
-.leaderboard { width: 100%; border-collapse: collapse; font-size: .92rem; }
-.leaderboard th, .leaderboard td { padding: .5rem .25rem; border-bottom: 1px solid var(--line); text-align: right; }
+.leaderboard { width: 100%; border-collapse: collapse; font-size: .92rem; font-variant-numeric: tabular-nums; }
+.leaderboard th, .leaderboard td { padding: .55rem .5rem; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.leaderboard th:first-child { padding-left: 0; }
+.leaderboard tbody a { text-decoration: none; }
+@media (hover: hover) { .leaderboard tbody a:hover { color: var(--accent); } }
 .leaderboard th:first-child { text-align: left; }
-.leaderboard thead th { color: var(--muted); font-weight: 500; font-size: .78rem; }
+.leaderboard thead th { color: var(--muted); font-weight: 500; font-size: .78rem; white-space: normal; vertical-align: bottom; }
+.leaderboard thead button {
+  all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: .25rem; min-height: 32px;
+  -webkit-tap-highlight-color: transparent;
+}
+.leaderboard thead button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.leaderboard thead button::after { content: "↕"; opacity: .35; font-size: .9em; }
+.leaderboard th[aria-sort] { color: var(--text); }
+.leaderboard th[aria-sort="descending"] button::after { content: "↓"; opacity: 1; color: var(--accent); }
+.leaderboard th[aria-sort="ascending"] button::after { content: "↑"; opacity: 1; color: var(--accent); }
+@media (hover: hover) { .leaderboard thead button:hover { color: var(--text); } }
 .leaderboard tbody th { font-weight: 600; }
-.stats-sheet .stats { padding: 1.5rem; }
 
-/* ── Sheet (book details + stats) ───────────────── */
+/* ── Sheet (book details) ───────────────────────── */
 dialog.sheet {
   border: 0; padding: 0; color: var(--text); background: var(--surface);
   width: min(600px, calc(100vw - 32px)); max-width: none; max-height: min(88dvh, 760px);
@@ -171,7 +208,13 @@ dialog.sheet[open] { animation: pop .22s cubic-bezier(.2, .8, .2, 1); }
   .detail { grid-template-columns: 120px 1fr; gap: 1rem; padding: 1rem 1.25rem 1.25rem; }
   .detail h2 { font-size: 1.3rem; }
   .pager { padding: 0 1.25rem 1rem; }
-  .totals { grid-template-columns: repeat(2, 1fr); }
+  .totals { gap: 8px; }
+  .totals div { padding: .7rem .3rem; }
+  .totals b { font-size: 1.2rem; }
+  .totals span { font-size: .72rem; }
+  .records dt { max-width: 6.5rem; }
+  .leaderboard { font-size: .85rem; }
+  .leaderboard th, .leaderboard td { padding-inline: .3rem; }
 }
 
 @keyframes pop { from { opacity: 0; transform: scale(.97); } }

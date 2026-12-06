@@ -64,6 +64,7 @@ books:              # oldest first; append new Picks at the bottom (ADR 0004)
     cover_id: 12728043                   # Open Library cover id…
     cover: https://…                     # …or any image URL (overrides cover_id)
     goodreads: "https://www.goodreads.com/book/show/…"
+    rating: 4.41                         # Goodreads average when enriched (snapshot; delete to refresh)
 ```
 
 There are no read dates for now ([ADR 0004](docs/adr/0004-file-order-is-reading-order.md)). The Book number is the book's position in the file.
@@ -80,9 +81,10 @@ There are no read dates for now ([ADR 0004](docs/adr/0004-file-order-is-reading-
 
 1. For each book missing data, search Open Library by title + author, preferring English-language ISBNs (`978-0`/`978-1`).
 2. Resolve the canonical Goodreads URL by following the `goodreads.com/book/isbn/{isbn}` redirect.
-3. Write the missing fields back into `books.yaml`. Existing values are never overwritten.
-4. **Download covers** into `covers/<slug>.jpg`, from `cover` or else from Open Library at size L, used as-is. Any file already in `covers/` is never overwritten, so you can drop in your own image.
-5. Print what changed and what it couldn't find.
+3. Read the Goodreads average rating from the book page's structured data (`aggregateRating`).
+4. Write the missing fields back into `books.yaml`. Existing values are never overwritten.
+5. **Download covers** into `covers/<slug>.jpg`, from `cover` or else from Open Library at size L, used as-is. Any file already in `covers/` is never overwritten, so you can drop in your own image.
+6. Print what changed and what it couldn't find.
 
 Requests go one at a time with a generic User-Agent. Google Books is not used, because it rate-limits anonymous requests.
 
@@ -90,19 +92,22 @@ Requests go one at a time with a generic User-Agent. Google Books is not used, b
 
 Dark theme, taken from prototype C. Face-out cover grid, taken from prototype B. **No skeuomorphism:** no wooden planks or shelves.
 
-1. **Header:** "Book Club Bookshelf" and a **Stats** button. No tagline.
-2. **Hero:** shown only if there is a Current book. It shows a big cover, "Reading now · #42", the title, author, picked by, and a Goodreads button. Hidden when there is no Current book.
-3. **Member filter:** a row of buttons that scrolls sideways: "All 42", then each Member with their Pick count, most picks first. Tapping one filters the Shelf and sets the URL hash (`/#rob`). Back clears the filter.
-4. **Shelf:** a grid of every Pick, newest first. The Current book appears here too, as the first cover, so the Shelf is a complete record even when filtered. Under each cover: the title (one line, truncated) and the picker's name.
-5. **Detail sheet:** opened by tapping a cover. A bottom sheet on mobile, a modal on desktop. It shows a big cover, title, author, picked by, #number, pages, published year and a Goodreads button.
+1. **Header:** "Book Club Bookshelf". No tagline.
+2. **Hero:** split about 60/40.
+   - **Left: the Current book**, if there is one. Big cover, "Reading now · #42", title, author, picked by, Goodreads button.
+   - **Right: club totals tiles.** Books, pages, average pages, average Goodreads rating, Members, picks per Member, plus a "Leaderboard & records →" link to the Stats tab. With no Current book, the tiles fill the width.
+3. **Tabs: Shelf | Stats.** The Shelf tab returns to the last Member filter. Without JS, Stats simply follows the Shelf on the page.
+4. **Member filter:** a row of buttons that scrolls sideways: "All 42", then each Member with their Pick count, most picks first. Tapping one filters the Shelf and sets the URL hash (`/#rob`). Back clears the filter.
+5. **Shelf:** a grid of every Pick, newest first. The Current book appears here too, as the first cover, so the Shelf is a complete record even when filtered. Under each cover: the title (one line, truncated) and the picker's name.
+6. **Detail sheet:** opened by tapping a cover. A bottom sheet on mobile, a modal on desktop. It shows a big cover, title, author, picked by, #number, pages, published year, Goodreads rating and a Goodreads button.
    - **Swipe left/right** moves to the next or previous book, within the books currently shown (it respects the Member filter).
    - Swipe down, Esc or tapping the backdrop closes it.
-6. **Stats panel:** opened from the header's Stats button, with the URL hash `/#stats`. It shows:
-   - **Member leaderboard:** Picks and total pages per Member, sorted by Picks.
+7. **Stats tab** (URL hash `/#stats`), a full-width view, not a modal. It shows:
+   - **Member leaderboard:** Picks, total pages, average pages and average Goodreads rating per Member. Sorted by Picks by default; tap any column heading to sort by it (tap again to reverse). Names link to that Member's Shelf.
    - **Longest and shortest Pick:** currently *Battlefield Earth*, 1,027 pp, and *Where's Wally? The Wonder Book*, 32 pp.
    - **Oldest and newest book** by first-published year: currently *The Code of the Woosters*, 1938, and *The Missing Mother*, 2026.
-   - **Club totals:** total books, total pages, average length.
-7. **Link preview card:** `og:title`, an `og:description` of "Now reading *The Infinite and the Divine*" (or "Every book the club has read" when there's no Current book), and `og:image` set to the Current book's cover (or the newest cover if there's no Current book). These need an absolute URL, which comes from Netlify's `URL` environment variable.
+   - **Highest and lowest rated Pick** on Goodreads.
+8. **Link preview card:** `og:title`, an `og:description` of "Now reading *The Infinite and the Divine*" (or "Every book the club has read" when there's no Current book), and `og:image` set to the Current book's cover (or the newest cover if there's no Current book). These need an absolute URL, which comes from Netlify's `URL` environment variable.
 
 The Current book counts everywhere (Book number, member counts, stats) from the moment it is chosen.
 

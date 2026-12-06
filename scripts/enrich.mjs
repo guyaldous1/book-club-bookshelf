@@ -1,4 +1,4 @@
-// npm run enrich: fill missing book metadata from Open Library + Goodreads into books.yaml,
+// npm run enrich: fill missing book metadata (incl. Goodreads rating) from Open Library + Goodreads into books.yaml,
 // and download any missing covers into covers/. Never overwrites a value or file that exists.
 // See docs/adr/0002 and 0005.
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
@@ -52,7 +52,13 @@ for (const node of books) {
   if (get("goodreads") == null && get("isbn")) fill("goodreads", await goodreadsFor(get("isbn")));
   if (get("goodreads") == null) problems.push(`"${title}": no Goodreads link; the site will link to a Goodreads search instead`);
 
-  // 3. Cover file
+  // 3. Goodreads average rating (a snapshot; delete the value to refresh it)
+  if (get("rating") == null && get("goodreads")) {
+    fill("rating", await goodreadsRating(get("goodreads")));
+    if (get("rating") == null) problems.push(`"${title}": couldn't read a Goodreads rating; add \`rating: 4.12\` by hand`);
+  }
+
+  // 4. Cover file
   const file = `${COVERS_DIR}/${coverFile({ title })}`;
   if (!existsSync(file)) {
     const url = get("cover") || (get("cover_id") && `https://covers.openlibrary.org/b/id/${get("cover_id")}-L.jpg`) ||
@@ -82,6 +88,16 @@ async function goodreadsFor(isbn) {
     const r = await fetch(`https://www.goodreads.com/book/isbn/${isbn}`, { headers: UA, redirect: "manual" });
     const loc = r.headers.get("location");
     return loc?.includes("/book/show/") ? loc.split("?")[0] : null;
+  } catch { return null; }
+}
+
+// Goodreads book pages carry schema.org JSON-LD: "aggregateRating":{"ratingValue":4.35,…}
+async function goodreadsRating(url) {
+  try {
+    const r = await fetch(url, { headers: UA });
+    if (!r.ok) return null;
+    const m = (await r.text()).match(/"aggregateRating":\{[^}]*"ratingValue":([\d.]+)/);
+    return m ? Math.round(Number(m[1]) * 100) / 100 : null;
   } catch { return null; }
 }
 
