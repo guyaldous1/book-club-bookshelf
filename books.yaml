@@ -1,4 +1,4 @@
-# Boys Bookshelf — every book the club has read.
+# Book Club Bookshelf — every book the club has read.
 #
 # ORDER: oldest at the top, newest at the bottom. Add new books to the END.
 # The site shows them newest first and numbers them (#1 = first book ever).
@@ -90,9 +90,9 @@ books:
     picked_by: Nik
     pages: 442
     published: 2014
-    isbn: "9780593871522"
-    cover_id: 7316188
+    isbn: "9780345539786"
     goodreads: "https://www.goodreads.com/book/show/230118818-red-rising"
+    cover: https://covers.openlibrary.org/b/isbn/9780345539786-L.jpg
 
   - title: Jurassic Park
     author: Michael Crichton
@@ -136,7 +136,7 @@ books:
     pages: 128
     published: 1947
     isbn: "9780140018264"
-    cover_id: 785970
+    cover_id: 15077721
     goodreads: "https://www.goodreads.com/book/show/10451137-theory-and-practice-of-gamesmanship"
 
   - title: Norse Mythology
@@ -216,9 +216,9 @@ books:
     picked_by: Nik
     pages: 344
     published: 2010
-    isbn: "9780575088900"
-    cover_id: 7963823
+    isbn: "9780765367662"
     goodreads: "https://www.goodreads.com/book/show/17731375-the-quantum-thief"
+    cover: https://covers.openlibrary.org/b/isbn/9780765367662-L.jpg
 
   - title: "Where's Wally? The Wonder Book"
     author: Martin Handford
@@ -298,8 +298,8 @@ books:
     pages: 336
     published: 1973
     isbn: "9780006512981"
-    cover_id: 4516825
     goodreads: "https://www.goodreads.com/book/show/142460.Flashman_at_the_Charge"
+    cover: https://covers.openlibrary.org/b/isbn/9780006512981-L.jpg
 
   - title: The Lathe of Heaven
     author: Ursula K. Le Guin

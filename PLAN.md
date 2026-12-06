@@ -1,10 +1,10 @@
-# Boys Bookshelf — Plan
+# Book Club Bookshelf — Plan
 
 A single static page that shows every book the club has read, newest first: cover, title, who picked it, and a link to Goodreads. The design is dark, simple and clean, and works well with touch.
 
 - **Language:** [GLOSSARY.md](GLOSSARY.md). Use these terms in code, copy and conversation: Member, Pick, Book number, Current book, Shelf, Hero, Member filter, Superlative.
 - **Why things are the way they are:** [docs/adr/](docs/adr/)
-- **Status:** grilling complete. Waiting for the owner to confirm before building.
+- **Status:** built. Deploying to Netlify at bookshelf.guyaldous.com.
 
 ---
 
@@ -12,7 +12,7 @@ A single static page that shows every book the club has read, newest first: cove
 
 - **Deploy output:** `index.html`, `app.js` and `styles.css`, plus a `covers/` folder of images ([ADR 0001](docs/adr/0001-static-three-file-build-no-framework.md), [ADR 0005](docs/adr/0005-covers-downloaded-and-committed.md)).
 - **Data:** lives in `books.yaml` and is rendered into static HTML at build time. The page works before JS loads; JS only adds interaction.
-- **Deploy:** Netlify deploys from GitHub on every push to **`main`**, at `*.netlify.app` for now, with a custom domain later.
+- **Deploy:** Netlify deploys from GitHub on every push to **`main`**, at **bookshelf.guyaldous.com**. No Netlify CLI.
 - **Tooling:** no framework, no bundler. Node 26 LTS.
 - **Editing:** only the owner edits `books.yaml`, from a terminal.
 
@@ -24,24 +24,25 @@ A single static page that shows every book the club has read, newest first: cove
 | YAML | [`yaml`](https://eemeli.org/yaml/) (eemeli). Its document API lets enrich write values back **while keeping comments** |
 | Templating | JS template literals in `build.mjs` |
 | Detail sheet | Native `<dialog>` with hand-written swipe gestures, no library |
-| Dev server | `serve`, run via npx |
-| Deploy | `netlify.toml`: `command = "npm run build"`, `publish = "dist"`, plus 1-year cache headers on `/covers/*` |
+| Dev server | `scripts/serve.mjs`, a small static server with no dependencies. It watches for changes and rebuilds. |
+| Deploy | `netlify.toml`: `command = "npm run build"`, `publish = "dist"` |
 | CI | Netlify only. A broken `books.yaml` fails the build, so nothing deploys. Pull requests get deploy previews. No GitHub Actions. |
 
-**Runtime dependencies shipped to visitors: 0.** Dev dependencies: `yaml`, plus `serve` via npx.
+**Runtime dependencies shipped to visitors: 0.** Dev dependencies: `yaml` only.
 
 ### Repo layout
 
 ```
 books.yaml            # members + books; the only file that changes when the club reads something
 covers/               # one image per Pick, downloaded by enrich, committed
-build.mjs             # validate → derive → render → dist/
+build.mjs             # validate → derive → render HTML (template literals) → dist/
+scripts/lib.mjs       # load + validate books.yaml (shared by build and enrich)
 scripts/enrich.mjs    # fill missing metadata + download covers
-src/template.html · src/app.js · src/styles.css
+scripts/serve.mjs     # local dev server
+src/app.js · src/styles.css
 dist/                 # build output (git-ignored)
 netlify.toml · .nvmrc · package.json
 GLOSSARY.md · docs/adr/
-prototypes/           # throwaway; delete once the real site ships
 ```
 
 ## Data (`books.yaml`)
@@ -89,7 +90,7 @@ Requests go one at a time with a generic User-Agent. Google Books is not used, b
 
 Dark theme, taken from prototype C. Face-out cover grid, taken from prototype B. **No skeuomorphism:** no wooden planks or shelves.
 
-1. **Header:** "Boys Bookshelf", a tagline ("42 books and counting"), and a **Stats** button.
+1. **Header:** "Book Club Bookshelf" and a **Stats** button. No tagline.
 2. **Hero:** shown only if there is a Current book. It shows a big cover, "Reading now · #42", the title, author, picked by, and a Goodreads button. Hidden when there is no Current book.
 3. **Member filter:** a row of buttons that scrolls sideways: "All 42", then each Member with their Pick count, most picks first. Tapping one filters the Shelf and sets the URL hash (`/#rob`). Back clears the filter.
 4. **Shelf:** a grid of every Pick, newest first. The Current book appears here too, as the first cover, so the Shelf is a complete record even when filtered. Under each cover: the title (one line, truncated) and the picker's name.
@@ -101,9 +102,9 @@ Dark theme, taken from prototype C. Face-out cover grid, taken from prototype B.
    - **Longest and shortest Pick:** currently *Battlefield Earth*, 1,027 pp, and *Where's Wally? The Wonder Book*, 32 pp.
    - **Oldest and newest book** by first-published year: currently *The Code of the Woosters*, 1938, and *The Missing Mother*, 2026.
    - **Club totals:** total books, total pages, average length.
-7. **Link preview card:** `og:title`, an `og:description` like "42 books and counting · now reading *The Infinite and the Divine*", and `og:image` set to the Current book's cover (or the newest cover if there's no Current book). These need an absolute URL, which comes from Netlify's `URL` environment variable.
+7. **Link preview card:** `og:title`, an `og:description` of "Now reading *The Infinite and the Divine*" (or "Every book the club has read" when there's no Current book), and `og:image` set to the Current book's cover (or the newest cover if there's no Current book). These need an absolute URL, which comes from Netlify's `URL` environment variable.
 
-The Current book counts everywhere (Book number, tagline, member counts, stats) from the moment it is chosen.
+The Current book counts everywhere (Book number, member counts, stats) from the moment it is chosen.
 
 ### Touch and accessibility
 - Tap targets are at least 44px. Nothing depends on hover.
@@ -118,7 +119,6 @@ The Current book counts everywhere (Book number, tagline, member counts, stats) 
 - Search, ratings, verdicts, attendees.
 - A light theme.
 - A GitHub Action for enrich. Only needed if other people start editing `books.yaml`.
-- A custom domain. It can be added later.
 
 ## Build order (once confirmed)
 
@@ -126,6 +126,6 @@ The Current book counts everywhere (Book number, tagline, member counts, stats) 
 2. `scripts/enrich.mjs`, then run it to download all 42 covers and commit them.
 3. `build.mjs`: validation, data the page needs, and HTML rendering.
 4. `src/styles.css` and `src/app.js`: Member filter and hash, sheet and swipe, stats panel.
-5. Test on a phone through the dev server's Network URL.
+5. Test on a phone (via a Netlify deploy preview).
 6. Create the GitHub repo (`main`), connect it to Netlify, push.
-7. Delete `prototypes/`.
+7. Delete `prototypes/` (done).

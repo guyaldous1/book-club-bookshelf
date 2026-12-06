@@ -1,4 +1,4 @@
-# Boys Bookshelf
+# Book Club Bookshelf
 
 Every book our book club has read, on one page: cover, who picked it, and a link to Goodreads.
 
@@ -23,23 +23,16 @@ To use a different cover, save the image as `covers/<book-slug>.jpg`. Enrich nev
 
 ## Commands
 
-Requires **Node 26** (pinned in `.nvmrc`; run `nvm use` if you use nvm).
-
-### Available now
+Requires **Node 26** (pinned in `.nvmrc`). Run `nvm use` first, then `npm install` once.
 
 | Command | What it does |
 |---|---|
-| `npm run prototypes` | Serves the UI prototypes at http://localhost:3000. It also prints a **Network** URL that you can open on your phone, on the same Wi-Fi. |
+| `npm run dev` | Builds to `dist/` and serves it at http://localhost:3000. It rebuilds when `books.yaml`, `src/` or `covers/` change; refresh the browser to see it. |
+| `npm run build` | Validates `books.yaml` and writes `index.html`, `app.js`, `styles.css` and `covers/` to `dist/`. Netlify runs this. |
+| `npm run check` | Only validates `books.yaml`: required fields, every picker listed in `members`, no duplicate titles, at most one `current`, every cover present. |
+| `npm run enrich` | Fills in missing pages, year, ISBN and Goodreads URL from Open Library and Goodreads, and downloads missing covers into `covers/`. It never overwrites values or files you've set. |
+| `npm run preview` | Builds once and serves `dist/`, to see exactly what Netlify will ship |
 
-Fallback with no npm: `python3 -m http.server 3000 -d prototypes`. Or just open `prototypes/index.html` directly in a browser.
+## Deploying
 
-### Planned (once the real site is built, see PLAN.md)
-
-| Command | What it does |
-|---|---|
-| `npm install` | Installs the one build dependency (`yaml`) |
-| `npm run dev` | Builds to `dist/`, serves it on http://localhost:3000 (plus a phone URL), and rebuilds when `books.yaml` or `src/` changes. Refresh the browser to see the change. |
-| `npm run build` | Validates `books.yaml` and writes `index.html`, `app.js` and `styles.css` to `dist/`. Netlify runs this. |
-| `npm run check` | Only validates `books.yaml`: required fields present, every picker listed in `members`, no duplicate titles, at most one `current`, every cover downloaded. Fast; run it before pushing. |
-| `npm run enrich` | Looks up missing pages, year, ISBN and Goodreads URL for each book (Open Library + Goodreads), writes them into `books.yaml`, and downloads missing covers into `covers/`. It never overwrites values or files you've set. |
-| `npm run preview` | Serves the last build from `dist/` without watching, to check exactly what Netlify will ship |
+Netlify builds on every push to `main`. The config is in `netlify.toml`, and there is no Netlify CLI. A broken `books.yaml` fails the build, so the live site never breaks.

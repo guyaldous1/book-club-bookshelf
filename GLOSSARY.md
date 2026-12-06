@@ -1,4 +1,4 @@
-# Boys Bookshelf
+# Book Club Bookshelf
 
 A record of every book the club has read, who chose it, and what the club is reading now.
 
