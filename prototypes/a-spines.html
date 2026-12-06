@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A · Spines — Boys Bookshelf</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* A: spine-out bookcase. Each book is a coloured spine; tap one to pull it out. */
+  .case {
+    --row: 230px; --board: 20px;
+    max-width: 1100px; margin: 0 auto 4rem; padding: 0 12px;
+    background: linear-gradient(90deg, #3b2412, #4d2f18 6%, #4d2f18 94%, #3b2412);
+    border: 14px solid var(--wood-edge); border-radius: 6px;
+    box-shadow: inset 0 0 40px #000a, 0 20px 40px #0004;
+  }
+  .shelf {
+    display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 3px;
+    /* draw a board at the bottom of every wrapped row */
+    background: repeating-linear-gradient(to bottom,
+      transparent 0 calc(var(--row) - var(--board)),
+      var(--wood-1) calc(var(--row) - var(--board)),
+      var(--wood-2) calc(var(--row) - 6px),
+      var(--wood-edge) calc(var(--row) - 6px) var(--row));
+    padding: 0 6px;
+  }
+  .spine {
+    --h: 190px; --w: 42px;
+    height: var(--h); width: var(--w); margin-bottom: var(--board);
+    /* pad every spine so each flex row is exactly --row tall and lines up with the painted boards */
+    margin-top: calc(var(--row) - var(--board) - var(--h));
+    border: 0; padding: 10px 0; cursor: pointer;
+    background: var(--c); color: #fdf6e8;
+    border-radius: 3px 3px 1px 1px;
+    box-shadow: inset 3px 0 0 #fff2, inset -4px 0 6px #0005;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    transition: transform .2s cubic-bezier(.2,.8,.2,1);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .spine:hover, .spine:focus-visible { transform: translateY(-14px); outline: none; }
+  .spine:active { transform: translateY(-20px) rotate(-2deg); }
+  .spine .t {
+    writing-mode: vertical-rl; font-family: var(--serif); font-weight: 700;
+    font-size: .82rem; line-height: 1; max-height: calc(var(--h) - 50px);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .spine .p { font-size: .6rem; text-transform: uppercase; letter-spacing: .05em; opacity: .85; writing-mode: vertical-rl; }
+  .spine .band { width: 100%; height: 4px; background: #e8c77a; opacity: .8; }
+  .spine.current { transform: translateY(-10px); box-shadow: 0 0 0 2px #e8c77a, 0 0 22px 4px #e8c77acc, inset -4px 0 6px #0005; }
+  .now-tag { color: #e8c77a; font-weight: 800; }
+  .legend { text-align: center; color: var(--muted); font-size: .9rem; margin: -0.5rem 0 1.25rem; }
+  @media (max-width: 600px) {
+    .case { --row: 190px; border-width: 8px; padding: 0 4px; }
+    .spine { --h: 155px; --w: 34px; }
+    .spine .t { font-size: .72rem; }
+  }
+</style>
+</head>
+<body>
+<script src="shared.js"></script>
+<header class="site-header">
+  <h1>Boys Bookshelf</h1>
+  <p><span id="count"></span> books and counting — newest on the left. Tap a spine.</p>
+</header>
+<main class="case"><div class="shelf" id="shelf"></div></main>
+<script src="books.js"></script>
+<script>
+  const palette = ["#7b2d26","#1f4e5f","#2f5d3a","#8a6d1d","#4a3b6b","#a04a2a","#24324a","#5b3a29","#6b7b3a","#8c2f4f"];
+  const hash = (s) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+  document.getElementById("shelf").innerHTML = BOOKS.map((b, i) => {
+    const h = hash(b.title);
+    return `<button class="spine${b.current ? " current" : ""}" data-i="${i}" aria-label="${b.title} by ${b.author}, picked by ${b.picked_by}"
+      style="--c:${palette[h % palette.length]}; --h:calc(var(--hbase,1) * ${150 + (h % 45)}px); --w:${34 + (h % 14)}px">
+      <span class="band"></span>${b.current ? '<span class="p now-tag">Now</span>' : ""}<span class="t">${b.title}</span><span class="p">${b.picked_by}</span></button>`;
+  }).join("");
+  document.getElementById("count").textContent = BOOKS.length;
+  document.getElementById("shelf").addEventListener("click", (e) => {
+    const s = e.target.closest(".spine"); if (s) openSheet(BOOKS[s.dataset.i]);
+  });
+</script>
+<style>@media (max-width:600px){ .spine{ --hbase:.82 } }</style>
+</body>
+</html>

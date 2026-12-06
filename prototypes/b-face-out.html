@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>B · Face-out — Boys Bookshelf</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* B: covers face-out on one continuous shelf, member filter chips, name tag on the shelf edge. */
+  main { max-width: 1100px; margin: 0 auto 4rem; padding: 0 16px; }
+  .year { margin: 0 0 2.5rem; }
+  .year h2 { font-family: var(--serif); font-size: 1.4rem; margin: 0 0 .75rem; display: flex; align-items: baseline; gap: .5rem; }
+  .year h2 small { font-family: var(--sans); font-size: .85rem; color: var(--muted); font-weight: 400; }
+  .grid {
+    --gap: 22px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    column-gap: var(--gap); row-gap: 28px; list-style: none; margin: 0; padding: 0;
+  }
+  .book { position: relative; display: flex; flex-direction: column; }
+  .book button {
+    border: 0; padding: 0 6px; background: none; cursor: pointer;
+    display: flex; align-items: flex-end; justify-content: center;
+    aspect-ratio: 2 / 3; min-height: 0; overflow: visible; -webkit-tap-highlight-color: transparent;
+  }
+  .book img {
+    width: 100%; height: 100%; object-fit: cover; border-radius: 2px 5px 5px 2px;
+    box-shadow: inset 0 0 0 1px #0001, 3px 4px 10px #0004;
+    transition: transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s;
+    background: #ddd;
+  }
+  .book button:hover img, .book button:focus-visible img { transform: translateY(-6px) rotate(-1deg); box-shadow: 6px 12px 22px #0005; }
+  .book button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  /* shelf ledge spans each cell plus half the gap either side, so it reads as one continuous plank */
+  .book .ledge { margin: 0 calc(var(--gap) / -2); }
+  .tag {
+    align-self: center; margin-top: -9px; position: relative;
+    background: #efe2c4; border: 1px solid #c9b48a; border-radius: 3px;
+    font-size: .72rem; font-weight: 600; padding: 2px 8px; letter-spacing: .02em;
+    box-shadow: 0 1px 2px #0003; white-space: nowrap;
+  }
+  .tag::before { content: "picked by "; font-weight: 400; color: var(--muted); }
+  .book.current button img, .book.current .nocover { box-shadow: 0 0 0 3px var(--accent), 0 10px 24px #b5542c66; }
+  .chips {
+    display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 14px; margin: 0 0 1rem;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto; min-height: 40px; padding: 0 14px; border-radius: 99px; cursor: pointer;
+    border: 1px solid #d6c6a8; background: #fffaf2; font-size: .9rem; font-weight: 600;
+  }
+  .chip small { font-weight: 400; color: var(--muted); margin-left: 2px; }
+  .chip[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chip[aria-pressed="true"] small { color: #fff9; }
+  @media (max-width: 600px) {
+    main { padding: 0 10px; }
+    .grid { --gap: 12px; grid-template-columns: repeat(3, 1fr); row-gap: 20px; }
+    .tag { font-size: .66rem; padding: 1px 6px; }
+    .tag::before { content: ""; }
+  }
+</style>
+</head>
+<body>
+<script src="shared.js"></script>
+<header class="site-header">
+  <h1>Boys Bookshelf</h1>
+  <p id="tagline"></p>
+</header>
+<main>
+  <div class="chips" id="chips" role="toolbar" aria-label="Filter by who picked"></div>
+  <ul class="grid" id="grid"></ul>
+</main>
+<script src="books.js"></script>
+<script>
+  const total = BOOKS.length;
+  document.getElementById("tagline").textContent = `${total} books and counting · newest first`;
+
+  // member chips: "All" + each picker with their pick count, most picks first
+  const counts = Object.entries(BOOKS.reduce((a, b) => ((a[b.picked_by] = (a[b.picked_by] || 0) + 1), a), {}))
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  document.getElementById("chips").innerHTML =
+    `<button class="chip" aria-pressed="true" data-who="">All <small>${total}</small></button>` +
+    counts.map(([who, n]) => `<button class="chip" aria-pressed="false" data-who="${who}">${who} <small>${n}</small></button>`).join("");
+
+  document.getElementById("grid").innerHTML = BOOKS.map((b, i) => `
+    <li class="book${b.current ? " current" : ""}" data-who="${b.picked_by}">
+      ${b.current ? '<span class="now">Reading now</span>' : ""}
+      <button data-i="${i}" aria-label="${b.title}${b.author ? " by " + b.author : ""}">
+        ${coverHtml(b, "M", 'loading="lazy" width="180" height="270"')}
+      </button>
+      <div class="ledge"></div>
+      <span class="tag">${b.picked_by}</span>
+    </li>`).join("");
+
+  document.getElementById("chips").addEventListener("click", (e) => {
+    const c = e.target.closest(".chip"); if (!c) return;
+    document.querySelectorAll(".chip").forEach((x) => x.setAttribute("aria-pressed", x === c));
+    document.querySelectorAll(".book").forEach((el) => { el.hidden = !!c.dataset.who && el.dataset.who !== c.dataset.who; });
+  });
+  document.getElementById("grid").addEventListener("click", (e) => {
+    const s = e.target.closest("button[data-i]"); if (s) openSheet(BOOKS[s.dataset.i]);
+  });
+</script>
+</body>
+</html>

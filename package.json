@@ -1,0 +1,9 @@
+{
+  "name": "boys-bookshelf",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=26" },
+  "scripts": {
+    "prototypes": "npx --yes serve@14 prototypes"
+  }
+}

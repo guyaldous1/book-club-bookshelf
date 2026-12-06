@@ -1,0 +1,131 @@
+# Boys Bookshelf — Plan
+
+A single static page that shows every book the club has read, newest first: cover, title, who picked it, and a link to Goodreads. The design is dark, simple and clean, and works well with touch.
+
+- **Language:** [GLOSSARY.md](GLOSSARY.md). Use these terms in code, copy and conversation: Member, Pick, Book number, Current book, Shelf, Hero, Member filter, Superlative.
+- **Why things are the way they are:** [docs/adr/](docs/adr/)
+- **Status:** grilling complete. Waiting for the owner to confirm before building.
+
+---
+
+## Constraints
+
+- **Deploy output:** `index.html`, `app.js` and `styles.css`, plus a `covers/` folder of images ([ADR 0001](docs/adr/0001-static-three-file-build-no-framework.md), [ADR 0005](docs/adr/0005-covers-downloaded-and-committed.md)).
+- **Data:** lives in `books.yaml` and is rendered into static HTML at build time. The page works before JS loads; JS only adds interaction.
+- **Deploy:** Netlify deploys from GitHub on every push to **`main`**, at `*.netlify.app` for now, with a custom domain later.
+- **Tooling:** no framework, no bundler. Node 26 LTS.
+- **Editing:** only the owner edits `books.yaml`, from a terminal.
+
+## Stack
+
+| Concern | Choice |
+|---|---|
+| Runtime | Node 26 LTS (`.nvmrc`, `NODE_VERSION=26` on Netlify) |
+| YAML | [`yaml`](https://eemeli.org/yaml/) (eemeli). Its document API lets enrich write values back **while keeping comments** |
+| Templating | JS template literals in `build.mjs` |
+| Detail sheet | Native `<dialog>` with hand-written swipe gestures, no library |
+| Dev server | `serve`, run via npx |
+| Deploy | `netlify.toml`: `command = "npm run build"`, `publish = "dist"`, plus 1-year cache headers on `/covers/*` |
+| CI | Netlify only. A broken `books.yaml` fails the build, so nothing deploys. Pull requests get deploy previews. No GitHub Actions. |
+
+**Runtime dependencies shipped to visitors: 0.** Dev dependencies: `yaml`, plus `serve` via npx.
+
+### Repo layout
+
+```
+books.yaml            # members + books; the only file that changes when the club reads something
+covers/               # one image per Pick, downloaded by enrich, committed
+build.mjs             # validate → derive → render → dist/
+scripts/enrich.mjs    # fill missing metadata + download covers
+src/template.html · src/app.js · src/styles.css
+dist/                 # build output (git-ignored)
+netlify.toml · .nvmrc · package.json
+GLOSSARY.md · docs/adr/
+prototypes/           # throwaway; delete once the real site ships
+```
+
+## Data (`books.yaml`)
+
+```yaml
+members:            # everyone who has ever been in the Club; flat list, no status
+  - Aaron
+  - Rob
+
+books:              # oldest first; append new Picks at the bottom (ADR 0004)
+  - title: The Infinite and the Divine   # required
+    author: Robert Rath                  # required
+    picked_by: Rob                       # required, must be in members
+    current: true                        # optional, at most one
+    # ↓ filled in by `npm run enrich`; hand edits win
+    pages: 377
+    published: 2020
+    isbn: "9781789991642"
+    cover_id: 12728043                   # Open Library cover id…
+    cover: https://…                     # …or any image URL (overrides cover_id)
+    goodreads: "https://www.goodreads.com/book/show/…"
+```
+
+There are no read dates for now ([ADR 0004](docs/adr/0004-file-order-is-reading-order.md)). The Book number is the book's position in the file.
+
+### Validation (`npm run check`, also run by `build`). Any error fails the build.
+
+- Every book has `title`, `author` and `picked_by`.
+- Every `picked_by` is listed in `members`.
+- No two books share a title, because a book can only be a Pick once.
+- At most one book is `current: true`.
+- Every book has a cover file in `covers/`. If not, the error message says to run `npm run enrich`.
+
+### Enrich (`npm run enrich`), run by hand ([ADR 0002](docs/adr/0002-enrich-metadata-into-yaml.md))
+
+1. For each book missing data, search Open Library by title + author, preferring English-language ISBNs (`978-0`/`978-1`).
+2. Resolve the canonical Goodreads URL by following the `goodreads.com/book/isbn/{isbn}` redirect.
+3. Write the missing fields back into `books.yaml`. Existing values are never overwritten.
+4. **Download covers** into `covers/<slug>.jpg`, from `cover` or else from Open Library at size L, used as-is. Any file already in `covers/` is never overwritten, so you can drop in your own image.
+5. Print what changed and what it couldn't find.
+
+Requests go one at a time with a generic User-Agent. Google Books is not used, because it rate-limits anonymous requests.
+
+## Page
+
+Dark theme, taken from prototype C. Face-out cover grid, taken from prototype B. **No skeuomorphism:** no wooden planks or shelves.
+
+1. **Header:** "Boys Bookshelf", a tagline ("42 books and counting"), and a **Stats** button.
+2. **Hero:** shown only if there is a Current book. It shows a big cover, "Reading now · #42", the title, author, picked by, and a Goodreads button. Hidden when there is no Current book.
+3. **Member filter:** a row of buttons that scrolls sideways: "All 42", then each Member with their Pick count, most picks first. Tapping one filters the Shelf and sets the URL hash (`/#rob`). Back clears the filter.
+4. **Shelf:** a grid of every Pick, newest first. The Current book appears here too, as the first cover, so the Shelf is a complete record even when filtered. Under each cover: the title (one line, truncated) and the picker's name.
+5. **Detail sheet:** opened by tapping a cover. A bottom sheet on mobile, a modal on desktop. It shows a big cover, title, author, picked by, #number, pages, published year and a Goodreads button.
+   - **Swipe left/right** moves to the next or previous book, within the books currently shown (it respects the Member filter).
+   - Swipe down, Esc or tapping the backdrop closes it.
+6. **Stats panel:** opened from the header's Stats button, with the URL hash `/#stats`. It shows:
+   - **Member leaderboard:** Picks and total pages per Member, sorted by Picks.
+   - **Longest and shortest Pick:** currently *Battlefield Earth*, 1,027 pp, and *Where's Wally? The Wonder Book*, 32 pp.
+   - **Oldest and newest book** by first-published year: currently *The Code of the Woosters*, 1938, and *The Missing Mother*, 2026.
+   - **Club totals:** total books, total pages, average length.
+7. **Link preview card:** `og:title`, an `og:description` like "42 books and counting · now reading *The Infinite and the Divine*", and `og:image` set to the Current book's cover (or the newest cover if there's no Current book). These need an absolute URL, which comes from Netlify's `URL` environment variable.
+
+The Current book counts everywhere (Book number, tagline, member counts, stats) from the moment it is chosen.
+
+### Touch and accessibility
+- Tap targets are at least 44px. Nothing depends on hover.
+- Respects `prefers-reduced-motion`.
+- The grid uses real `<button>`s with labels. The sheet uses `<dialog>`, so the browser handles focus.
+- Images use `loading="lazy"` with a fixed width and height, so the layout doesn't shift as covers load.
+
+## Out of scope (for now)
+
+- Read dates and a by-year View. These come back if dates are recovered (ADR 0004).
+- A by-member View. Dropped; the Member filter does that job.
+- Search, ratings, verdicts, attendees.
+- A light theme.
+- A GitHub Action for enrich. Only needed if other people start editing `books.yaml`.
+- A custom domain. It can be added later.
+
+## Build order (once confirmed)
+
+1. `package.json` scripts, `netlify.toml`, `.nvmrc` (already there).
+2. `scripts/enrich.mjs`, then run it to download all 42 covers and commit them.
+3. `build.mjs`: validation, data the page needs, and HTML rendering.
+4. `src/styles.css` and `src/app.js`: Member filter and hash, sheet and swipe, stats panel.
+5. Test on a phone through the dev server's Network URL.
+6. Create the GitHub repo (`main`), connect it to Netlify, push.
+7. Delete `prototypes/`.

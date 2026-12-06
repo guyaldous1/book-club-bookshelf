@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>C · Swipe shelves — Boys Bookshelf</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* C: "reading now" hero, then one swipeable shelf per member (Netflix-row style, scroll-snap). */
+  body { background: #1d1611; color: #f4ede1; }
+  .site-header p, .row h2 small { color: #b9a68f; }
+  .hero {
+    max-width: 1100px; margin: 0 auto 2.5rem; padding: 0 16px;
+    display: grid; grid-template-columns: 200px 1fr; gap: 2rem; align-items: center;
+  }
+  .hero button { border: 0; padding: 0; background: none; cursor: pointer; }
+  .hero img { width: 200px; height: auto; aspect-ratio: 2/3; object-fit: cover; border-radius: 3px 8px 8px 3px; box-shadow: 0 24px 50px #000c; transform: perspective(800px) rotateY(12deg); }
+  .hero .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; color: #e8c77a; }
+  .hero h2 { font-family: var(--serif); font-size: clamp(1.8rem, 5vw, 2.8rem); margin: .3rem 0; line-height: 1.05; }
+  .hero p { color: #b9a68f; margin: 0 0 1rem; }
+  .hero .btn-gr { background: #e8c77a; color: #1d1611; }
+
+  .row { margin: 0 auto 2.25rem; max-width: 1100px; position: relative; }
+  .row h2 { font-family: var(--serif); font-size: 1.3rem; margin: 0 16px .6rem; }
+  .row h2 small { font-family: var(--sans); font-size: .8rem; font-weight: 400; margin-left: .4rem; }
+  .track {
+    display: flex; gap: 14px; overflow-x: auto; padding: 18px 16px 0;
+    scroll-snap-type: x mandatory; scroll-padding: 16px;
+    overscroll-behavior-x: contain; scrollbar-width: none;
+  }
+  .track::-webkit-scrollbar { display: none; }
+  .track button {
+    flex: 0 0 auto; scroll-snap-align: start; border: 0; padding: 0; background: none; cursor: pointer;
+    width: 130px; text-align: left; color: inherit; -webkit-tap-highlight-color: transparent;
+  }
+  .track .nocover { width: 130px; }
+  .track .who { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hero .nocover { width: 200px; }
+  .track img {
+    width: 130px; height: auto; aspect-ratio: 2/3; object-fit: cover; border-radius: 2px 5px 5px 2px;
+    box-shadow: 0 10px 20px #0009; transition: transform .2s; background: #333;
+  }
+  .track button:hover img, .track button:focus-visible img { transform: translateY(-8px); }
+  .track .who { display: block; font-size: .75rem; color: #b9a68f; margin-top: 10px; }
+  .row .ledge { margin: -4px 0 0; border-radius: 0; }
+  .arrow {
+    position: absolute; top: 50%; width: 44px; height: 44px; border-radius: 50%; border: 0;
+    background: #f4ede1; color: #1d1611; font-size: 1.3rem; cursor: pointer; box-shadow: 0 4px 12px #0008;
+    opacity: 0; transition: opacity .2s;
+  }
+  .arrow.prev { left: 4px; } .arrow.next { right: 4px; }
+  @media (hover: hover) { .row:hover .arrow { opacity: .9; } }
+  @media (hover: none) { .arrow { display: none; } }
+  @media (max-width: 600px) {
+    .hero { grid-template-columns: 120px 1fr; gap: 1.1rem; }
+    .hero img { width: 120px; }
+    .track button, .track img, .track .nocover { width: 104px; }
+    .hero .nocover { width: 120px; }
+    .track { gap: 10px; }
+  }
+</style>
+</head>
+<body>
+<script src="shared.js"></script>
+<header class="site-header">
+  <h1>Boys Bookshelf</h1>
+  <p>Everyone's picks, one shelf each</p>
+</header>
+<section class="hero" id="hero"></section>
+<main id="main"></main>
+<script src="books.js"></script>
+<script>
+  const latest = BOOKS.find((b) => b.current) || BOOKS[0];
+  document.getElementById("hero").innerHTML = `
+    <button data-i="${BOOKS.indexOf(latest)}" aria-label="${latest.title}">${coverHtml(latest, "L")}</button>
+    <div><div class="eyebrow">${latest.current ? "Reading now" : "Latest read"} · book #${latest.n}</div>
+      <h2>${latest.title}</h2><p>${latest.author || ""} · picked by <strong>${latest.picked_by}</strong></p>
+      <a class="btn-gr" href="${goodreadsUrl(latest)}" target="_blank" rel="noopener">Goodreads ↗</a></div>`;
+
+  // one row per member, most picks first; pages total as a little stat
+  const members = [...new Set(BOOKS.map((b) => b.picked_by))]
+    .map((who) => ({ who, list: BOOKS.filter((b) => b.picked_by === who) }))
+    .sort((a, b) => b.list.length - a.list.length || a.who.localeCompare(b.who));
+  document.getElementById("main").innerHTML = members.map(({ who, list }) => {
+    const pages = list.reduce((t, b) => t + (b.pages || 0), 0);
+    return `<section class="row"><h2>${who}<small>${list.length} ${list.length === 1 ? "pick" : "picks"}${pages ? ` · ${pages.toLocaleString()} pages` : ""}</small></h2>
+      <div class="track">${list.map((b) => `
+        <button data-i="${BOOKS.indexOf(b)}" aria-label="${b.title}${b.author ? " by " + b.author : ""}">
+          ${coverHtml(b, "M", 'loading="lazy" width="130" height="195"')}
+          <span class="who">#${b.n} ${b.title}</span></button>`).join("")}
+      </div><div class="ledge"></div>
+      <button class="arrow prev" aria-label="Scroll back">‹</button><button class="arrow next" aria-label="Scroll forward">›</button>
+    </section>`;
+  }).join("");
+
+  document.body.addEventListener("click", (e) => {
+    const a = e.target.closest(".arrow");
+    if (a) { const t = a.parentElement.querySelector(".track"); t.scrollBy({ left: (a.classList.contains("next") ? 1 : -1) * t.clientWidth * .8, behavior: "smooth" }); return; }
+    const s = e.target.closest("button[data-i]"); if (s) openSheet(BOOKS[s.dataset.i]);
+  });
+</script>
+</body>
+</html>
