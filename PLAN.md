@@ -128,9 +128,21 @@ The Current book counts everywhere (Book number, member counts, stats) from the 
 - The grid uses real `<button>`s with labels. The sheet uses `<dialog>`, so the browser handles focus.
 - Images use `loading="lazy"` with a fixed width and height, so the layout doesn't shift as covers load.
 
+## Planned enhancements
+
+### Read dates (when we have the data)
+
+Waiting on the Club's records of when each Pick was read. Until then, file order is the reading order ([ADR 0004](docs/adr/0004-file-order-is-reading-order.md)).
+
+- **Data:** an optional `read: 2024-03` (year-month) on each book in `books.yaml`, typed by hand; enrich can't find it. Partial data is fine: books without it just show no date.
+- **Validation:** dates must not go backwards in file order, because file order stays the source of the Book number.
+- **Shelf:** the month read in the detail sheet ("Read March 2024"), and a **Year read** filter in the Filter & sort sheet, with live counts like the other Bands.
+- **Stats:** books per year, pages per year, and the longest gap between books.
+- **Maybe:** a year divider on the Shelf when sorted by Book number ("2024 · 6 books"). Revisit ADR 0004 once dates are in.
+
 ## Out of scope (for now)
 
-- Read dates and a by-year View. These come back if dates are recovered (ADR 0004).
+- Read dates: see [Planned enhancements](#read-dates-when-we-have-the-data).
 - A by-member View. Dropped; the Chosen One filter does that job.
 - Search, the Club's own ratings or verdicts, attendees. (Goodreads ratings are in.)
 - Filtering by author or by more than one Band of a kind.
