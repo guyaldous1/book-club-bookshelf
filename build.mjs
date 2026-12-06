@@ -131,7 +131,7 @@ const statsHtml = `
           <div class="table-wrap">
             <table class="leaderboard">
               <thead><tr><th scope="col" data-key="0">Member</th><th scope="col" data-key="1" aria-sort="descending">Picks</th><th scope="col" data-key="2">Pages</th><th scope="col" data-key="3">Avg pages</th><th scope="col" data-key="4">Avg Goodreads rating</th></tr></thead>
-              <tbody>${leaderboard.map((r) => `<tr><th scope="row" data-v="${esc(r.member)}">${r.picks ? `<a href="#${slug(r.member)}">${esc(r.member)}</a>` : esc(r.member)}</th><td data-v="${r.picks}">${r.picks}</td><td data-v="${r.pages}">${num(r.pages)}</td><td data-v="${r.avg ?? ""}">${r.avg ? num(r.avg) : "–"}</td><td data-v="${r.rating ?? ""}">${r.rating ? `★ ${r.rating.toFixed(2)}` : "–"}</td></tr>`).join("")}</tbody>
+              <tbody>${leaderboard.map((r) => `<tr><th scope="row" data-v="${esc(r.member)}">${r.picks ? `<a href="#${slug(r.member)}">${esc(r.member)}</a>` : esc(r.member)}</th><td data-label="Picks" data-v="${r.picks}">${r.picks}</td><td data-label="Pages" data-v="${r.pages}">${num(r.pages)}</td><td data-label="Avg pages" data-v="${r.avg ?? ""}">${r.avg ? num(r.avg) : "–"}</td><td data-label="Avg Goodreads rating" data-v="${r.rating ?? ""}">${r.rating ? `★ ${r.rating.toFixed(2)}` : "–"}</td></tr>`).join("")}</tbody>
             </table>
           </div>
         </div>

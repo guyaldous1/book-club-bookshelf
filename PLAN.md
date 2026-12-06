@@ -97,17 +97,27 @@ Dark theme, taken from prototype C. Face-out cover grid, taken from prototype B.
    - **Left: the Current book**, if there is one. Big cover, "Reading now · #42", title, author, picked by, Goodreads button.
    - **Right: club totals tiles.** Books, pages, average pages, average Goodreads rating, Members, picks per Member, plus a "Leaderboard & records →" link to the Stats tab. With no Current book, the tiles fill the width.
 3. **Tabs: Shelf | Stats.** The Shelf tab returns to the last Member filter. Without JS, Stats simply follows the Shelf on the page.
-4. **Member filter:** a row of buttons that scrolls sideways: "All 42", then each Member with their Pick count, most picks first. Tapping one filters the Shelf and sets the URL hash (`/#rob`). Back clears the filter.
-5. **Shelf:** a grid of every Pick, newest first. The Current book appears here too, as the first cover, so the Shelf is a complete record even when filtered. Under each cover: the title (one line, truncated) and the picker's name.
-6. **Detail sheet:** opened by tapping a cover. A bottom sheet on mobile, a modal on desktop. It shows a big cover, title, author, picked by, #number, pages, published year, Goodreads rating and a Goodreads button.
-   - **Swipe left/right** moves to the next or previous book, within the books currently shown (it respects the Member filter).
+4. **Shelf toolbar:** a **Filter & sort** button (showing how many filters are on), then the Member filter: a row of chips that scrolls sideways, "All 42" then each Member, most picks first. Tapping a chip filters the Shelf.
+   - Chip counts are live: they count the books you'd see with the other filters applied. Members with 0 matches are dimmed but stay tappable.
+   - Under the toolbar, active filters show as removable pills, plus the sort if it isn't the default.
+5. **Filter & sort sheet:** the same sheet style as the detail sheet (bottom sheet on phones, panel on desktop). One choice per row, each band with its live count:
+   - **Sort by:** Book number (default, newest first), Goodreads rating (highest first), Pages (longest first), Published year (newest first). Tapping the active sort reverses it.
+   - **Length:** Any · Short (under 250 pp) · Medium (250–449) · Long (450+).
+   - **Goodreads rating:** Any · 4.2+ · 4.0–4.2 · 3.8–4.0 · under 3.8.
+   - **Era** (first published): Any · pre-1980 · 1980s–90s · 2000s · 2010s · 2020s.
+   - Changes apply live behind the sheet. Footer: "Clear all" and "Show N books" (closes the sheet).
+   - Books with no value for a filter (e.g. no page count) only appear under "Any".
+6. **URL:** the member, filters and sort live in the hash, so a view can be shared and survives refresh, e.g. `/#rob&length=long&sort=rating`. Defaults are left out, so `/#rob` still works. Each change made outside the sheet is one Back step; changes made inside the sheet count as one step when it closes.
+7. **Shelf:** a grid of every Pick, in Book number order (newest first) by default. The Current book appears here too, as the first cover, so the Shelf is a complete record even when filtered. Each cover has a small **#41** Book number badge in its top-left corner. Under each cover: the title (two lines, truncated) and the picker's name. While sorted by rating, pages or year, that value is added after the name ("Aaron · ★ 4.14"). With no matches: "No books match" and a Clear filters button.
+8. **Detail sheet:** opened by tapping a cover. A bottom sheet on mobile, a modal on desktop. It shows a big cover, title, author, picked by, #number, pages, published year, Goodreads rating and a Goodreads button.
+   - **Swipe left/right** moves to the next or previous book, within the books currently shown, in their current order (it respects every filter and the sort).
    - Swipe down, Esc or tapping the backdrop closes it.
-7. **Stats tab** (URL hash `/#stats`), a full-width view, not a modal. It shows:
-   - **Member leaderboard:** Picks, total pages, average pages and average Goodreads rating per Member. Sorted by Picks by default; tap any column heading to sort by it (tap again to reverse). Names link to that Member's Shelf.
+9. **Stats tab** (URL hash `/#stats`), a full-width view, not a modal. It shows:
+   - **Member leaderboard:** Picks, total pages, average pages and average Goodreads rating per Member. Sorted by Picks by default; tap any column heading to sort by it (tap again to reverse). Names link to that Member's Shelf. On phones each Member is a card and the headings become a row of sort buttons. Records sit above the leaderboard when the two are stacked.
    - **Longest and shortest Pick:** currently *Battlefield Earth*, 1,027 pp, and *Where's Wally? The Wonder Book*, 32 pp.
    - **Oldest and newest book** by first-published year: currently *The Code of the Woosters*, 1938, and *The Missing Mother*, 2026.
    - **Highest and lowest rated Pick** on Goodreads.
-8. **Link preview card:** `og:title`, an `og:description` of "Now reading *The Infinite and the Divine*" (or "Every book the club has read" when there's no Current book), and `og:image` set to the Current book's cover (or the newest cover if there's no Current book). These need an absolute URL, which comes from Netlify's `URL` environment variable.
+10. **Link preview card:** `og:title`, an `og:description` of "Now reading *The Infinite and the Divine*" (or "Every book the club has read" when there's no Current book), and `og:image` set to the Current book's cover (or the newest cover if there's no Current book). These need an absolute URL, which comes from Netlify's `URL` environment variable.
 
 The Current book counts everywhere (Book number, member counts, stats) from the moment it is chosen.
 
@@ -121,7 +131,8 @@ The Current book counts everywhere (Book number, member counts, stats) from the 
 
 - Read dates and a by-year View. These come back if dates are recovered (ADR 0004).
 - A by-member View. Dropped; the Member filter does that job.
-- Search, ratings, verdicts, attendees.
+- Search, the Club's own ratings or verdicts, attendees. (Goodreads ratings are in.)
+- Filtering by author or by more than one Band of a kind.
 - A light theme.
 - A GitHub Action for enrich. Only needed if other people start editing `books.yaml`.
 
