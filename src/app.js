@@ -118,23 +118,27 @@ function render() {
   emptyEl.hidden = shown > 0;
 
   // Member chips: live counts with the other filters applied
+  // Dimmed chosen ones (0 matches) move to the end of the row, otherwise most picks first
+  const memberCount = (m) => books.filter((b) => matches(b, { ...state, member: m })).length;
   for (const c of chips) {
-    const n = books.filter((b) => matches(b, { ...state, member: c.dataset.member })).length;
+    const n = memberCount(c.dataset.member);
     c.querySelector("small").textContent = n;
-    c.classList.toggle("dim", n === 0);
+    c.classList.toggle("dim", n === 0 && c.dataset.member !== state.member);
     c.setAttribute("aria-pressed", String(c.dataset.member === state.member));
   }
+  chipRow.append(...chips.filter((c) => !c.classList.contains("dim")), ...chips.filter((c) => c.classList.contains("dim")));
 
   const count = activeFilters();
   filterCount.hidden = !count;
   filterCount.textContent = count;
 
   // Removable pills for the active filters and a non-default sort
-  const pills = FILTERS.filter((f) => state[f.key]).map((f) => {
+  const memberName = memberNames.find(([id]) => id === state.member)?.[1];
+  const pills = (memberName ? [`<button type="button" class="pill" data-clear="member" aria-label="Remove filter Chosen one: ${esc(memberName)}">${esc(memberName)} <span aria-hidden="true">✕</span></button>`] : []).concat(FILTERS.filter((f) => state[f.key]).map((f) => {
     const band = f.bands.find((x) => x.id === state[f.key]);
     const label = f.key === "rating" ? `★ ${band.label}` : f.key === "length" ? `${band.label} (${band.hint})` : band.label;
     return `<button type="button" class="pill" data-clear="${f.key}" aria-label="Remove filter ${esc(f.label)}: ${esc(band.label)}">${esc(label)} <span aria-hidden="true">✕</span></button>`;
-  });
+  }));
   if (state.sort !== DEFAULT.sort || state.asc)
     pills.push(`<button type="button" class="pill" data-clear="sort" aria-label="Reset sort">Sorted: ${esc(sort.label)} ${state.asc ? "↑" : "↓"} <span aria-hidden="true">✕</span></button>`);
   if (pills.length > 1) pills.push(`<button type="button" class="pill pill-quiet" data-clear="all">Clear all</button>`);
@@ -246,7 +250,9 @@ function renderFilters() {
       <h3>Chosen one</h3>
       <div class="opts" role="group" aria-label="Chosen one">
         ${opt("member:", !state.member, "Any", "", countWith("member", ""))}
-        ${memberNames.map(([id, name]) => opt(`member:${id}`, state.member === id, esc(name), "", countWith("member", id))).join("")}
+        ${memberNames.map(([id, name]) => [id, name, countWith("member", id)])
+          .sort((a, b) => (a[2] === 0 && a[0] !== state.member) - (b[2] === 0 && b[0] !== state.member)) // stable: dimmed ones last
+          .map(([id, name, n]) => opt(`member:${id}`, state.member === id, esc(name), "", n)).join("")}
       </div>
       ${FILTERS.map((f) => `
       <h3>${esc(f.label)}${f.hint ? ` <span>${esc(f.hint)}</span>` : ""}</h3>
