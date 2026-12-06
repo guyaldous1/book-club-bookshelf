@@ -80,8 +80,8 @@ const totalsTiles = [
   [num(stats.pages), "pages"],
   [num(stats.average), "avg pages"],
   stats.rating && [`★ ${stats.rating.toFixed(2)}`, "avg Goodreads rating"],
-  [members.length, "members"],
-  [stats.picksPerMember, "picks per member"],
+  [members.length, "chosen ones"],
+  [stats.picksPerMember, "picks per chosen one"],
 ].filter(Boolean).map(([v, label]) => `<div><b>${v}</b><span>${label}</span></div>`).join("\n        ");
 
 const heroBook = current ? `
@@ -113,12 +113,13 @@ const chips = [`<a class="chip" href="#" data-member="" aria-pressed="true">All 
   .join("\n      ");
 
 const shelf = newestFirst.map((b) => `
-      <li class="book${b.current ? " is-current" : ""}" data-member="${slug(b.picked_by)}">
-        <a class="cover" href="${esc(goodreads(b))}" data-n="${b.n}" aria-label="${esc(b.title)} by ${esc(b.author)}, picked by ${esc(b.picked_by)}">
+      <li class="book${b.current ? " is-current" : ""}" data-member="${slug(b.picked_by)}" data-n="${b.n}">
+        <a class="cover" href="${esc(goodreads(b))}" data-n="${b.n}" aria-label="#${b.n}: ${esc(b.title)} by ${esc(b.author)}, picked by ${esc(b.picked_by)}">
           <img src="${coverSrc(b)}" alt="" width="200" height="300" loading="lazy" decoding="async">
+          <span class="num" aria-hidden="true">#${b.n}</span>
         </a>
         <p class="title">${esc(b.title)}</p>
-        <p class="who">${esc(b.picked_by)}</p>
+        <p class="who">${esc(b.picked_by)}<span class="sort-val"></span></p>
       </li>`).join("");
 
 const bookLine = (b, extra) => `<strong>${esc(b.title)}</strong> <span>${extra} · ${esc(b.picked_by)}</span>`;
@@ -130,7 +131,7 @@ const statsHtml = `
           <h3>Leaderboard</h3>
           <div class="table-wrap">
             <table class="leaderboard">
-              <thead><tr><th scope="col" data-key="0">Member</th><th scope="col" data-key="1" aria-sort="descending">Picks</th><th scope="col" data-key="2">Pages</th><th scope="col" data-key="3">Avg pages</th><th scope="col" data-key="4">Avg Goodreads rating</th></tr></thead>
+              <thead><tr><th scope="col" data-key="0">Chosen one</th><th scope="col" data-key="1" aria-sort="descending">Picks</th><th scope="col" data-key="2">Pages</th><th scope="col" data-key="3">Avg pages</th><th scope="col" data-key="4">Avg Goodreads rating</th></tr></thead>
               <tbody>${leaderboard.map((r) => `<tr><th scope="row" data-v="${esc(r.member)}">${r.picks ? `<a href="#${slug(r.member)}">${esc(r.member)}</a>` : esc(r.member)}</th><td data-label="Picks" data-v="${r.picks}">${r.picks}</td><td data-label="Pages" data-v="${r.pages}">${num(r.pages)}</td><td data-label="Avg pages" data-v="${r.avg ?? ""}">${r.avg ? num(r.avg) : "–"}</td><td data-label="Avg Goodreads rating" data-v="${r.rating ?? ""}">${r.rating ? `★ ${r.rating.toFixed(2)}` : "–"}</td></tr>`).join("")}</tbody>
             </table>
           </div>
@@ -178,16 +179,22 @@ ${hero}
       <a class="tab" href="#stats" data-view="stats">Stats</a>
     </nav>
     <div class="shelf-view" id="shelf">
-      <nav class="chips" aria-label="Filter by member">
-        ${chips}
-      </nav>
+      <div class="toolbar">
+        <button class="filter-btn" type="button" aria-haspopup="dialog" hidden>Filter &amp; sort <span class="filter-count" hidden></span></button>
+        <nav class="chips" aria-label="Filter by chosen one">
+          ${chips}
+        </nav>
+      </div>
+      <div class="active-filters" hidden></div>
       <ul class="shelf">${shelf}
       </ul>
+      <p class="empty" hidden>No books match. <button class="btn btn-quiet" type="button" data-clear="all">Clear filters</button></p>
     </div>
 ${statsHtml}
   </main>
 
   <dialog class="sheet" id="sheet" aria-label="Book details"></dialog>
+  <dialog class="sheet filters" id="filters" aria-labelledby="filters-title"></dialog>
 
   <script id="books-data" type="application/json">${JSON.stringify(sheetData).replace(/</g, "\\u003c")}</script>
   <script src="app.js" defer></script>

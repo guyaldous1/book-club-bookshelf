@@ -10,14 +10,14 @@ A record of every book the club has read, who chose it, and what the club is rea
 The group of people who meet to discuss a shared book.
 _Avoid_: Group, book group
 
-**Member**:
-Anyone who has ever been in the **Club**. A Member stays a Member forever and may have made zero or more **Picks**.
-_Avoid_: Picker, reader, boy
+**Chosen One**:
+Anyone who has ever been in the **Club**. A Chosen One stays a Chosen One forever and may have made zero or more **Picks**.
+_Avoid_: Member, picker, reader, boy (books.yaml still calls the list `members:`; that's the data key, not the word the site uses)
 
 ### Books
 
 **Pick**:
-A book a **Member** chose for the whole **Club** to read. A book can be a Pick only once; the Club never re-reads.
+A book a **Chosen One** chose for the whole **Club** to read. A book can be a Pick only once; the Club never re-reads.
 _Avoid_: Selection, choice, entry
 
 **Book number**:
@@ -38,8 +38,8 @@ _Avoid_: Now reading, active book, latest
 Every **Pick** shown together in one continuous run of covers, in **Book number** order (newest first) unless sorted otherwise.
 _Avoid_: Gallery, grid, list, library
 
-**Member filter**:
-Narrowing the **Shelf** to the **Picks** of one **Member**.
+**Chosen One filter**:
+Narrowing the **Shelf** to the **Picks** of one **Chosen One**.
 _Avoid_: View, mode, by-member
 
 **Band**:
@@ -51,5 +51,5 @@ The prominent display of the **Current book** above the **Shelf**. It is absent 
 _Avoid_: Banner, feature, spotlight
 
 **Superlative**:
-A fun record that the club's history produces, such as the longest **Pick** or the **Member** who has picked the most.
+A fun record that the club's history produces, such as the longest **Pick** or the **Chosen One** who has picked the most.
 _Avoid_: Award, stat, achievement

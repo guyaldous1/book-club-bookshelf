@@ -2,7 +2,7 @@
 
 A single static page that shows every book the club has read, newest first: cover, title, who picked it, and a link to Goodreads. The design is dark, simple and clean, and works well with touch.
 
-- **Language:** [GLOSSARY.md](GLOSSARY.md). Use these terms in code, copy and conversation: Member, Pick, Book number, Current book, Shelf, Hero, Member filter, Superlative.
+- **Language:** [GLOSSARY.md](GLOSSARY.md). Use these terms in code, copy and conversation: Chosen One, Pick, Book number, Current book, Shelf, Hero, Chosen One filter, Superlative.
 - **Why things are the way they are:** [docs/adr/](docs/adr/)
 - **Status:** built. Deploying to Netlify at bookshelf.guyaldous.com.
 
@@ -95,13 +95,14 @@ Dark theme, taken from prototype C. Face-out cover grid, taken from prototype B.
 1. **Header:** "Book Club Bookshelf". No tagline.
 2. **Hero:** split about 60/40.
    - **Left: the Current book**, if there is one. Big cover, "Reading now · #42", title, author, picked by, Goodreads button.
-   - **Right: club totals tiles.** Books, pages, average pages, average Goodreads rating, Members, picks per Member, plus a "Leaderboard & records →" link to the Stats tab. With no Current book, the tiles fill the width.
-3. **Tabs: Shelf | Stats.** The Shelf tab returns to the last Member filter. Without JS, Stats simply follows the Shelf on the page.
-4. **Shelf toolbar:** a **Filter & sort** button (showing how many filters are on), then the Member filter: a row of chips that scrolls sideways, "All 42" then each Member, most picks first. Tapping a chip filters the Shelf.
-   - Chip counts are live: they count the books you'd see with the other filters applied. Members with 0 matches are dimmed but stay tappable.
+   - **Right: club totals tiles.** Books, pages, average pages, average Goodreads rating, Chosen Ones, picks per Chosen One, plus a "Leaderboard & records →" link to the Stats tab. With no Current book, the tiles fill the width.
+3. **Tabs: Shelf | Stats.** The Shelf tab returns to the last Chosen One filter. Without JS, Stats simply follows the Shelf on the page.
+4. **Shelf toolbar:** a **Filter & sort** button (showing how many filters are on), then the Chosen One filter: a row of chips that scrolls sideways, "All 42" then each Chosen One, most picks first. Tapping a chip filters the Shelf.
+   - Chip counts are live: they count the books you'd see with the other filters applied. Chosen Ones with 0 matches are dimmed but stay tappable.
    - Under the toolbar, active filters show as removable pills, plus the sort if it isn't the default.
 5. **Filter & sort sheet:** the same sheet style as the detail sheet (bottom sheet on phones, panel on desktop). One choice per row, each band with its live count:
    - **Sort by:** Book number (default, newest first), Goodreads rating (highest first), Pages (longest first), Published year (newest first). Tapping the active sort reverses it.
+   - **Chosen one:** Any, then each Chosen One, most picks first. The same choice as the chips (they stay in sync); it counts towards the button's filter count, and Clear all resets it.
    - **Length:** Any · Short (under 250 pp) · Medium (250–449) · Long (450+).
    - **Goodreads rating:** Any · 4.2+ · 4.0–4.2 · 3.8–4.0 · under 3.8.
    - **Era** (first published): Any · pre-1980 · 1980s–90s · 2000s · 2010s · 2020s.
@@ -113,7 +114,7 @@ Dark theme, taken from prototype C. Face-out cover grid, taken from prototype B.
    - **Swipe left/right** moves to the next or previous book, within the books currently shown, in their current order (it respects every filter and the sort).
    - Swipe down, Esc or tapping the backdrop closes it.
 9. **Stats tab** (URL hash `/#stats`), a full-width view, not a modal. It shows:
-   - **Member leaderboard:** Picks, total pages, average pages and average Goodreads rating per Member. Sorted by Picks by default; tap any column heading to sort by it (tap again to reverse). Names link to that Member's Shelf. On phones each Member is a card and the headings become a row of sort buttons. Records sit above the leaderboard when the two are stacked.
+   - **Chosen One leaderboard:** Picks, total pages, average pages and average Goodreads rating per Chosen One. Sorted by Picks by default; tap any column heading to sort by it (tap again to reverse). Names link to that Chosen One's Shelf. On phones each Chosen One is a card and the headings become a row of sort buttons. Records sit above the leaderboard when the two are stacked.
    - **Longest and shortest Pick:** currently *Battlefield Earth*, 1,027 pp, and *Where's Wally? The Wonder Book*, 32 pp.
    - **Oldest and newest book** by first-published year: currently *The Code of the Woosters*, 1938, and *The Missing Mother*, 2026.
    - **Highest and lowest rated Pick** on Goodreads.
@@ -130,7 +131,7 @@ The Current book counts everywhere (Book number, member counts, stats) from the 
 ## Out of scope (for now)
 
 - Read dates and a by-year View. These come back if dates are recovered (ADR 0004).
-- A by-member View. Dropped; the Member filter does that job.
+- A by-member View. Dropped; the Chosen One filter does that job.
 - Search, the Club's own ratings or verdicts, attendees. (Goodreads ratings are in.)
 - Filtering by author or by more than one Band of a kind.
 - A light theme.
@@ -141,7 +142,7 @@ The Current book counts everywhere (Book number, member counts, stats) from the 
 1. `package.json` scripts, `netlify.toml`, `.nvmrc` (already there).
 2. `scripts/enrich.mjs`, then run it to download all 42 covers and commit them.
 3. `build.mjs`: validation, data the page needs, and HTML rendering.
-4. `src/styles.css` and `src/app.js`: Member filter and hash, sheet and swipe, stats panel.
+4. `src/styles.css` and `src/app.js`: Chosen One filter and hash, sheet and swipe, stats panel.
 5. Test on a phone (via a Netlify deploy preview).
 6. Create the GitHub repo (`main`), connect it to Netlify, push.
 7. Delete `prototypes/` (done).
